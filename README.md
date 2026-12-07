@@ -1,34 +1,22 @@
-<!--
-  DATASET CARD TEMPLATE. Replace every {{PLACEHOLDER}} below, then DELETE THIS COMMENT BEFORE PUBLISHING.
-
-  Placeholders:
-    {{OVERVIEW}}        2-3 sentences: what is in the sample
-    {{USE_CASES}}       Bullet list of model tasks / use cases
-    {{SUBFOLDER_1}}, {{SUBFOLDER_2}}            Names of subfolders inside data/ (add or remove lines as needed)
-    {{SUBFOLDER_1_DESC}}, {{SUBFOLDER_2_DESC}}  One-line description of each subfolder
-    {{FILE_COUNT}}      Total number of image files in data/
-    {{TOTAL_SIZE}}      Total size of data/, e.g. 120 MB
-    {{HF_URL}}          Hugging Face dataset URL
-    {{KAGGLE_URL}}      Kaggle dataset URL
-
-  Rule: delete this comment before publishing.
--->
-
 # DepositPhotos 99 Musical Instrument Sounds Dataset (Sample)
 
 > [!NOTE]
 > This is a free sample of a larger commercially licensed dataset. Need the full dataset or a custom collection?
-> [Get the full dataset](https://depositphotos.com/ai-training-data/image-datasets/?utm_source=github&utm_medium=dataset_sample&utm_campaign=instrumental-sounds-99-dataset-sample) or contact us at datasets@vista.com.
+> [Get the full dataset](https://depositphotos.com/ai-training-data/audio-datasets/?utm_source=github&utm_medium=dataset_sample&utm_campaign=instrumental-sounds-99-dataset-sample) or contact us at datasets@vista.com.
 
 ## Overview
 
-{{OVERVIEW}}
+A curated sample of 99 short musical instrument sounds and musical sound effects from the DepositPhotos library: percussion and drums, electric and acoustic guitars, brass, woodwinds, strings, piano and organ, bells and gongs, and instruments such as the didgeridoo, banjo and harmonica. About a fifth of the clips are comedy-style sound effects. Every file is a 10-second WAV excerpt (44.1 kHz, 16-bit, mostly stereo) of an original recording from the DepositPhotos catalogue and comes with its description, keywords, tempo and audio properties.
 
 All assets are reviewed by DepositPhotos moderation.
 
 **Use cases:**
 
-{{USE_CASES}}
+- Musical instrument recognition and audio classification
+- Sound event detection and audio tagging
+- Audio captioning and audio-to-text models
+- Text-to-audio and sound effect generation
+- Audio embedding and retrieval
 
 ## Dataset structure
 
@@ -38,47 +26,56 @@ All assets are reviewed by DepositPhotos moderation.
 ├── LICENSE.md
 ├── metadata.csv
 └── data/
-    ├── {{SUBFOLDER_1}}/    # {{SUBFOLDER_1_DESC}}
-    └── {{SUBFOLDER_2}}/    # {{SUBFOLDER_2_DESC}}
+    └── <deposit_item_id>.wav    # 99 instrument sounds
 ```
 
-- Number of files: {{FILE_COUNT}}
-- Total size: {{TOTAL_SIZE}}
+- Number of files: 99
+- Total size: 174 MB
+
+> [!NOTE]
+> Each file is a 10-second excerpt of the original recording. `length_in_seconds` is the length of the file in this sample, `original_length_in_seconds` the length of the full recording in the DepositPhotos library.
 
 ## Metadata fields
 
-`metadata.csv` has one row per image.
+`metadata.csv` has one row per audio file.
 
 | Column | Description |
 |---|---|
-| `file_name` | Path to the image relative to `metadata.csv`, e.g. `data/{{SUBFOLDER_1}}/123456789.jpg` |
+| `file_name` | Path to the audio file relative to `metadata.csv`, e.g. `data/123456789.wav` |
 | `deposit_item_id` | DepositPhotos item ID |
 | `description` | Item description |
-| `title` | Item title |
+| `title` | Item title (empty for this sample) |
 | `keywords` | Keywords describing the item |
-| `type` | Item type (e.g. photo) |
-| `height` | Image height in pixels |
-| `width` | Image width in pixels |
-| `extension` | File extension, e.g. `jpg` |
+| `type` | Item type (`audio`) |
+| `height` | Not applicable to audio (empty) |
+| `width` | Not applicable to audio (empty) |
+| `extension` | File extension (`wav`) |
 | `available_for_ai_training` | Whether the item is licensed for AI training |
 | `user_id` | DepositPhotos contributor ID |
+| `length_in_seconds` | Length of the audio file in seconds |
+| `original_length_in_seconds` | Length of the full original recording in the DepositPhotos library, in seconds |
+| `channels` | Number of channels: `1` (mono) or `2` (stereo) |
+| `sampling_frequency_hz` | Sample rate in Hz, e.g. `44100` |
+| `precision_bits` | Bit depth, e.g. `16` |
+| `bitrate_kbs` | Bitrate in kbit/s (uncompressed PCM), e.g. `1411` |
+| `bpm` | Tempo in beats per minute from the DepositPhotos catalogue |
 
 ## Explore the sample
 
 See LICENSE.md for permitted use.
 
-With pandas and Pillow:
+With pandas and [soundfile](https://github.com/bastibe/python-soundfile):
 
 ```python
 import pandas as pd
-from PIL import Image
+import soundfile as sf
 
 df = pd.read_csv("metadata.csv")
 print(df.head())
 
 row = df.iloc[0]
-image = Image.open(row["file_name"])
-print(row["title"], image.size)
+audio, sample_rate = sf.read(row["file_name"])
+print(row["description"], audio.shape, sample_rate)
 ```
 
 With Hugging Face `datasets`:
@@ -86,14 +83,13 @@ With Hugging Face `datasets`:
 ```python
 from datasets import load_dataset
 
-ds = load_dataset("imagefolder", data_dir=".")
+ds = load_dataset("audiofolder", data_dir=".")
 print(ds["train"][0])
 ```
 
 ## Also available on
 
-- Hugging Face: {{HF_URL}}
-- Kaggle: {{KAGGLE_URL}}
+- Hugging Face: https://huggingface.co/datasets/Depositphotos/Audio_99_instrumental_sounds
 
 ## License
 
